@@ -26,9 +26,8 @@ Sistema para gerenciar a frota, realizando movimentações de viagens, gerando a
 ### Passo a Passo
 
 
-
 ## Documentação Adicional
-- [Especificação de Requisitos de Software (SRS) e Matriz de Responsabilidade](./docs/srs.md)
+- [Especificação de Requisitos de Software (SRS) e Matriz de Rastreabilidade](./docs/srs.md)
 
 
 ## Autor

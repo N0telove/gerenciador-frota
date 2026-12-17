@@ -20,21 +20,22 @@ Frota -> conjunto de veículos, placa e modelos válidos
 Disponibilidade -> Cada veículo tem um estado definido, só é liberado aquele que está disponível
 
 ## Modelo de Dados
-Veículo -> id(chave), nome, modelo, ano, placa(unique), capacidadeCarga, quilometragemAtual, estado (enum), quilometragemUltimaManutencao, 
-Viagem -> id (chave), idVeiculo(fk), idMotorista(fk), idOperadorEntrada(fk -> usuario), idOperadorSaída(fk -> usuario), kmInicio, kmFim(null), horarioEntrada, horarioSaida, resultado(enum, null)
-Motorista -> id(chave), usuarioId(FK), cpf(unique), numeroCNH(unique), CategoriaCNH, ValidadeCNH
-Abastecimento -> Id(chave), idVeiculo(Fk), idMotorita(FK), data/hora, quantidadeLitros, ValorTotal, OdometroKm
-Usuário -> id(chave) nome, login(unique), senhaHash, perfil(enum), ativo(bool)
-ViagemEstorno -> id(chave), idViagem(FK), idGestor(FK), dataHora, Justificativa
-AbastecimentoEstorno -> id(chave), idAbastecimento(FK), idGestor(FK), dataHora, Justificativa
-Ocorrência -> id(chave), idViagem(FK), descricao, dataHora 
+- Veículo -> Id(PK), Nome, Modelo, Ano, Placa(unique), CapacidadeCarga, QuilometragemAtual, Estado (enum), AnoIpva, QuilometragemUltimaManutencao;
+- Viagem -> Id(PK), IdVeiculo(fk), IdMotorista(FK), Veiculo (Navegação), Motorista (Navegação), IdOperadorEntrada(FK -> Usuario), IdOperadorSaída(FK -> Usuario), KmInicio, KmFim(null), HorarioRetorno, HorarioSaida, Resultado(enum, null), Ocorrencias (Coleção de Navegação);
+- Motorista -> Id(PK), UsuarioId(FK), Cpf(unique), NumeroCNH(unique), CategoriaCNH, ValidadeCNH;
+- Abastecimento -> Id(PK), IdVeiculo(Fk), IdMotorita(FK), DataHora, QuantidadeLitros, ValorTotal, OdometroKm;
+- Usuário -> Id(PK), Nome, Login(unique), SenhaHash, Perfil(enum), Ativo(bool);
+- ViagemEstorno -> Id(PK), IdViagem(FK), IdGestor(FK), DataHora, Justificativa;
+- AbastecimentoEstorno -> Id(PK), IdAbastecimento(FK), IdGestor(FK), DataHora, Justificativa;
+- Ocorrência -> Id(PK), IdViagem(FK), Viagem (Navegação), Descricao, DataHora;
 
 ## Relacionamentos
 - 1 Motorista faz muitas viagens 1 : N.
 - 1 veículo pode ter várias viagens 1 : N; Cada viagem apenas um veículo.
 - Motorista aponta para usuário, mas nem todo usuárío é Motorista 1 : 0..1.
-- Um usuário(Operador de Portaria) pode ter várias viagens 1 : N;
+- 1 usuário(Operador de Portaria) pode ter várias viagens 1 : N;
 - Todo abastecimento referencia 1 Motorista e 1 Veículo; 1 veículo e 1 motorista podem ter vários abastecimentos 1 : N.
+- 1 Viagem pode ter várias ocorrências 1 : N.
 - O odometroKm é um snapshot do momento do veículo.
 - A quilometragemAtual é a soma da antiga com a diferença do inicio e final da viagem. 
 
