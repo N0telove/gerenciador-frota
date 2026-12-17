@@ -10,9 +10,12 @@ CREATE TABLE Veiculos(
 	Ano VARCHAR(4) NOT NULL,
 	Placa VARCHAR(10) NOT NULL UNIQUE,
 	CapacidadeCarga DECIMAL(10,2) NOT NULL,
-	QuilometragemAtual DECIMAL (10,2) NOT NULL CHECK(QuilometragemAtual >= QuilometragemUltimaManutencao),
 	Estado VARCHAR(30) NOT NULL,
-	QuilometragemUltimaManutencao DECIMAL (10,2) DEFAULT 0 NOT NULL
+	QuilometragemUltimaManutencao DECIMAL (10,2) DEFAULT 0 NOT NULL,
+	QuilometragemAtual DECIMAL (10,2) NOT NULL,
+	AnoIpva INT NULL
+
+	CONSTRAINT CK_Veiculos_Quilometragem CHECK (QuilometragemAtual >= QuilometragemUltimaManutencao)
 );
 
 CREATE TABLE Usuarios(
@@ -45,10 +48,12 @@ CREATE TABLE Viagens(
 	IdOperadorEntrada INT NULL,
 	IdOperadorSaida INT NOT NULL,
 	KmInicio DECIMAL(10,2) NOT NULL,
-	KmFim DECIMAL(10,2) NULL CHECK(KmFim >= KmInicio),
+	KmFim DECIMAL(10,2) NULL,
 	HorarioSaida DATETIME2 NOT NULL,
 	HorarioRetorno DATETIME2 NULL,
 	Resultado NVARCHAR(20) NULL,
+
+	CONSTRAINT CK_Viagens_Km CHECK(KmFim >= KmInicio),
 
 	CONSTRAINT FK_Viagem_Veiculos FOREIGN KEY (IdVeiculo)
 		REFERENCES Veiculos(Id),
@@ -68,6 +73,8 @@ CREATE TABLE Abastecimentos(
 	QuantidadeLitros DECIMAL(8,2) NOT NULL CHECK(QuantidadeLitros > 0),
 	ValorTotal DECIMAL (10,2) NOT NULL,
 	OdometroKm DECIMAL(10,2) NOT NULL,
+
+	CONSTRAINT UQ_Abastecimentos_IdVeiculo_DataHora UNIQUE (IdVeiculo, DataHora),
 
 	CONSTRAINT FK_Abastecimentos_Veiculos FOREIGN KEY (IdVeiculo)
 		REFERENCES Veiculos(Id),
@@ -95,11 +102,12 @@ CREATE TABLE AbastecimentosEstornos(
 	IdGestor INT NOT NULL,
 	DataHora DATETIME2 NOT NULL,
 	Justificativa VARCHAR(255) NOT NULL,
+	PerfilGestor, AS CAST('Gestor' AS VARCHAR(30)) PERSISTED,
 
 	CONSTRAINT FK_AbastecimentosEstornos_Abastecimentos FOREIGN KEY (IdAbastecimento)
 		REFERENCES Abastecimentos(Id),
-	CONSTRAINT FK_AbastecimentosEstornos_Usuarios FOREIGN KEY (IdGestor)
-		REFERENCES Usuarios(Id),
+	CONSTRAINT FK_AbastecimentosEstornos_Usuarios_Gestor FOREIGN KEY (IdGestor, PerfilGestor)
+		REFERENCES Usuarios(Id, perfil),
 );
 
 CREATE TABLE Ocorrencias(
