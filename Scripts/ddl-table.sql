@@ -71,8 +71,8 @@ CREATE TABLE Abastecimentos(
 	IdMotorista INT NOT NULL,
 	DataHora DATETIME2 NOT NULL,
 	QuantidadeLitros DECIMAL(8,2) NOT NULL CHECK(QuantidadeLitros > 0),
-	ValorTotal DECIMAL (10,2) NOT NULL,
-	OdometroKm DECIMAL(10,2) NOT NULL,
+	ValorTotal DECIMAL (10,2) NOT NULL CHECK(ValorTotal > 0),
+	OdometroKm DECIMAL(10,2) NOT NULL CHECK(Odometro >= 0),
 
 	CONSTRAINT UQ_Abastecimentos_IdVeiculo_DataHora UNIQUE (IdVeiculo, DataHora),
 
