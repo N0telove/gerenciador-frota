@@ -1,4 +1,5 @@
-﻿using Frota.Domain.Models;
+﻿using Frota.Domain.Enums;
+using Frota.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;
@@ -13,9 +14,10 @@ public class AbastecimentoEstornoConfiguration : IEntityTypeConfiguration<Abaste
     {
         builder.ToTable("AbastecimentosEstornos");
 
-        builder.Property<string>("PerfilGestor")
+        builder.Property<Perfil>("PerfilGestor")
+                .HasConversion<string>()
                 .HasMaxLength(30)
-                .HasComputedColumnSql("'Gestor'", stored: true);
+                .HasComputedColumnSql("CAST(N'Gestor' AS NVARCHAR(30))", stored: true);
 
         builder.HasOne<Usuario>()
                 .WithMany()
