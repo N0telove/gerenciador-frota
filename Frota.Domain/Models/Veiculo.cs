@@ -40,10 +40,10 @@ public class Veiculo
             throw new ArgumentException("Quilometragem da última manutenção inválida", nameof(ultimaManutencao));
 
 
-        Nome = nome;
-        Modelo = modelo;
+        Nome = nome.Trim();
+        Modelo = modelo.Trim();
         Ano = ano;
-        Placa = placa;
+        Placa = placa.Trim().ToUpperInvariant();
         CapacidadeCarga = quantidadeCarga;
         QuilometragemAtual = kmAtual;
         QuilometragemUltimaManutencao = ultimaManutencao;

@@ -41,8 +41,11 @@ public class Viagem
         HorarioSaida = DateTime.UtcNow;
     }
 
-    public void FinalizarViagem(int idOperadorEntrada, decimal kmFinal)
+    private void FinalizarViagem(int idOperadorEntrada, decimal kmFinal)
     {
+        if (Resultado.HasValue)
+            throw new InvalidOperationException("Viagem já concluída.");
+
         if (idOperadorEntrada <= 0)
             throw new ArgumentOutOfRangeException(nameof(idOperadorEntrada), "Id inválido.");
         if (kmFinal < 0)
@@ -65,25 +68,19 @@ public class Viagem
         Ocorrencias.Add(ocorrencia);
     }
 
-    public void EstornarViagem()
+    public void EstornarViagem(int idOperadorEntrada, decimal kmFinal)
     {
-        if (Resultado.HasValue)
-            throw new InvalidOperationException("Viagem já concluída.");
-
+        FinalizarViagem(idOperadorEntrada, kmFinal);
         Resultado = Enums.Resultado.Estornado;
     }
-    public void CancelarViagem()
+    public void CancelarViagem(int idOperadorEntrada, decimal kmFinal)
     {
-        if (Resultado.HasValue)
-            throw new InvalidOperationException("Viagem já concluída.");
-
+        FinalizarViagem(idOperadorEntrada, kmFinal);
         Resultado = Enums.Resultado.Cancelado;
     }
-    public void ValidarViagem()
+    public void ValidarViagem(int idOperadorEntrada, decimal kmFinal)
     {
-        if (Resultado.HasValue)
-            throw new InvalidOperationException("Viagem já concluída.");
-
+        FinalizarViagem(idOperadorEntrada, kmFinal);
         Resultado = Enums.Resultado.Sucesso;
     }
 

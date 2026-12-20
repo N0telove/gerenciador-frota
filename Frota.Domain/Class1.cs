@@ -1,2 +1,0 @@
-﻿namespace Frota.Domain;
-

@@ -33,7 +33,7 @@ public class Motorista
         Cpf = cpf.Trim();
         NumeroCnh = numeroCnh;
         CategoriaCnh = categoriaCnh;
-        ValidadeCnh = validadeCnh;
+        ValidadeCnh = validadeCnh.Date;
     }
 
     public void AtualizarCnh(DateTime validade, string? categoria = null)
@@ -46,7 +46,7 @@ public class Motorista
             throw new ArgumentOutOfRangeException(nameof(validade), "Data inválida.");
 
         CategoriaCnh = categoriaCnh;
-        ValidadeCnh = validade;
+        ValidadeCnh = validade.Date;
     }
 
     public bool CnhEstaValida(DateTime dataReferencia) => ValidadeCnh.Date >= dataReferencia.Date;
