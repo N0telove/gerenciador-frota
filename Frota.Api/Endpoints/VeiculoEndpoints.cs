@@ -1,7 +1,6 @@
 ﻿using Frota.Api.Dtos;
 using Frota.Domain.Models;
 using Frota.Infra.Data;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
 namespace Frota.Api.Endpoints;
@@ -46,48 +45,68 @@ public static class VeiculoEndpoints
 
         group.MapPost("/", async (CriarVeiculoRequest request, AppDbContext context) =>
         {
-            var placaExiste = await context.Veiculos.AnyAsync(v => v.Placa == request.Placa);
+            if (string.IsNullOrWhiteSpace(request.Placa))
+                return Results.BadRequest(new { mensagem = $"Placa inválida: {request.Placa}." });
+
+            var placaNormalizada = request.Placa.Trim().ToUpperInvariant();
+            var placaExiste = await context.Veiculos.AnyAsync(v => v.Placa == placaNormalizada);
             if (placaExiste)
-                return Results.Conflict(new { mensagem = $"Já existe um veículo com a placa: {request.Placa}." });
-            try
-            {
-                var veiculo = new Veiculo(
-                            nome: request.Nome,
-                            placa: request.Placa,
-                            modelo: request.Modelo,
-                            ano: request.Ano,
-                            quantidadeCarga: request.QuantidadeCarga,
-                            kmAtual: request.KmUltimaManutencao ?? request.KmAtual,
-                            anoIpva: request.AnoIpva);
+                return Results.Conflict(new { mensagem = $"Já existe um veículo com a placa: {placaNormalizada}." });
 
-                context.Veiculos.Add(veiculo);
-                await context.SaveChangesAsync();
+            var veiculo = new Veiculo(
+                        nome: request.Nome,
+                        placa: placaNormalizada,
+                        modelo: request.Modelo,
+                        ano: request.Ano,
+                        quantidadeCarga: request.QuantidadeCarga,
+                        kmAtual: request.KmAtual,
+                        kmUltimaManutencao: request.KmUltimaManutencao,
+                        anoIpva: request.AnoIpva);
 
-                var response = new VeiculoDetalheResponse(
-                                                veiculo.Id,
-                                                veiculo.Placa,
-                                                veiculo.Nome,
-                                                veiculo.Modelo,
-                                                veiculo.Ano,
-                                                veiculo.CapacidadeCarga,
-                                                veiculo.QuilometragemAtual,
-                                                veiculo.QuilometragemUltimaManutencao,
-                                                veiculo.AnoIpva,
-                                                veiculo.Estado);
+            context.Veiculos.Add(veiculo);
+            await context.SaveChangesAsync();
 
-                return Results.CreatedAtRoute("ObterVeiculoPorId", new { id = veiculo.Id }, response);
-            }
-            catch(ArgumentException ex)
-            {
-                return Results.BadRequest(new { mensagem = ex.Message });
-            }
-            catch(InvalidOperationException ex)
-            {
-                return Results.Conflict(new { mensagem = ex.Message });
-            }
-            
+            var response = new VeiculoDetalheResponse(
+                veiculo.Id,
+                veiculo.Placa,
+                veiculo.Nome,
+                veiculo.Modelo,
+                veiculo.Ano,
+                veiculo.CapacidadeCarga,
+                veiculo.QuilometragemAtual,
+                veiculo.QuilometragemUltimaManutencao,
+                veiculo.AnoIpva,
+                veiculo.Estado);
+
+            return Results.CreatedAtRoute("ObterVeiculoPorId", new { id = veiculo.Id }, response);
+
+        });
+
+        group.MapPost("/{id:int}/manutencao", async (int id, AppDbContext dbContext) =>
+        {
+
+            var veiculo = await dbContext.Veiculos.FirstOrDefaultAsync(v => v.Id == id);
+            if (veiculo is null)
+                return Results.NotFound();
+
+            veiculo.RegistrarManutencao();
+
+            await dbContext.SaveChangesAsync();
+            return Results.Ok();
+
+        });
+
+        group.MapPost("/{id:int}/disponibilizar", async (int id, AppDbContext dbContext) =>
+        {
+            var veiculo = await dbContext.Veiculos.FirstOrDefaultAsync(v => v.Id == id);
+            if (veiculo is null)
+                return Results.NotFound();
+
+            veiculo.DisponibilizarVeiculo();
+
+            await dbContext.SaveChangesAsync();
+            return Results.Ok();
+
         });
     }
-
-
 }
