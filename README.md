@@ -2,7 +2,7 @@
 
 > :construction: Projeto em construção :construction:
 
-Sistema para gerenciar a frota, realizando movimentações de viagens, gerando alertas e registrando eventos diversos com regras de validação a atomicidade.
+Sistema para gerenciar a frota, realizando movimentações de viagens, gerando alertas e registrando eventos diversos com regras de validação e atomicidade.
 
 ## Principais Regras de Negócio Implementadas
 - **Acessos restritos:** cada usuário tem privilégios de acordo com seu perfil.
