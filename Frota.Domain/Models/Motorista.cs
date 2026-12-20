@@ -6,10 +6,48 @@ namespace Frota.Domain.Models;
 
 public class Motorista
 {
-    public int Id { get; set; }
-    public required int UsuarioId { get; set; }
-    public required string Cpf { get; set; }
-    public required int NumeroCnh { get; set; }
-    public required string CategoriaCnh { get; set; }
-    public required DateTime ValidadeCnh { get; set; }
+    public int Id { get; private set; }
+    public int UsuarioId { get; private set; }
+    public string Cpf { get; private set; } = string.Empty;
+    public string NumeroCnh { get; private set; } = string.Empty;
+    public string CategoriaCnh { get; private set; } = string.Empty;
+    public DateTime ValidadeCnh { get; private set; }
+
+    private Motorista() { }
+
+    public Motorista(int usuarioId, string cpf, string numeroCnh, string categoriaCnh, DateTime validadeCnh)
+    {
+        if (usuarioId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(usuarioId), "Id inválido.");
+        if (string.IsNullOrWhiteSpace(cpf))
+            throw new ArgumentException("Cpf inválido.", nameof(cpf));
+        if (string.IsNullOrWhiteSpace(categoriaCnh))
+            throw new ArgumentException("Categoria inválida.", nameof(categoriaCnh));
+        if (string.IsNullOrWhiteSpace(numeroCnh) || numeroCnh.Length < 11)
+            throw new ArgumentException("Informações presentes na cnh inválida.", nameof(numeroCnh));
+        if (validadeCnh < DateTime.UtcNow)
+            throw new ArgumentOutOfRangeException(nameof(validadeCnh), "Data inválida.");
+
+
+        UsuarioId = usuarioId;
+        Cpf = cpf.Trim();
+        NumeroCnh = numeroCnh;
+        CategoriaCnh = categoriaCnh;
+        ValidadeCnh = validadeCnh;
+    }
+
+    public void AtualizarCnh(DateTime validade, string? categoria = null)
+    {
+        var categoriaCnh = categoria ?? CategoriaCnh;
+
+        if (string.IsNullOrWhiteSpace(categoriaCnh))
+            throw new ArgumentException("Categoria inválida.", nameof(categoria));
+        if (validade < DateTime.UtcNow)
+            throw new ArgumentOutOfRangeException(nameof(validade), "Data inválida.");
+
+        CategoriaCnh = categoriaCnh;
+        ValidadeCnh = validade;
+    }
+
+    public bool CnhEstaValida(DateTime dataReferencia) => ValidadeCnh.Date >= dataReferencia.Date;
 }

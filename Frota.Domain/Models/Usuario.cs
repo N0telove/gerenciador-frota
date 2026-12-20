@@ -1,16 +1,52 @@
 ﻿using Frota.Domain.Enums;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Text;
 
 namespace Frota.Domain.Models;
 
 public class Usuario
 {
-    public int Id { get; set; }
-    public required string Login { get; set; }
-    public required string Nome { get; set; }
-    public required string SenhaHash { get; set; }
-    public required Perfil Perfil { get; set; }
-    public required bool Ativo { get; set; }
+    public int Id { get; private set; }
+    public string Login { get; private set; } = string.Empty;
+    public string Nome { get; private set; } = string.Empty;
+    public string SenhaHash { get; private set; } = string.Empty;
+    public Perfil Perfil { get; private set; }
+    public bool Ativo { get; private set; }
+
+    private Usuario() { }
+
+    public Usuario(string login, string nome, string senhaHash, Perfil perfil)
+    {
+        if (string.IsNullOrWhiteSpace(login))
+            throw new ArgumentException("Login inválido.", nameof(login));
+        if (string.IsNullOrWhiteSpace(nome))
+            throw new ArgumentException("Nome inválido.", nameof(nome));
+        if (string.IsNullOrWhiteSpace(senhaHash))
+            throw new ArgumentException("Senha inválida.", nameof(senhaHash));
+
+        Login = login.Trim();
+        Nome = nome.Trim();
+        SenhaHash = senhaHash;
+        Perfil = perfil;
+        Ativo = true;
+    }
+
+    public void AtivarConta()
+    {
+        if (Ativo == true)
+            throw new InvalidOperationException("Conta já está ativada.");
+
+        Ativo = true;
+    }
+
+    public void DesativarConta()
+    {
+        if (Ativo == false)
+            throw new InvalidOperationException("Conta já está desativada.");
+
+        Ativo = false;
+    }
+
 }

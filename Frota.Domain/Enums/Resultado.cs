@@ -8,6 +8,5 @@ public enum Resultado
 {
     Sucesso,
     Cancelado,
-    Acidente
-
+    Estornado
 }

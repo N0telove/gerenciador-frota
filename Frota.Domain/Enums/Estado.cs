@@ -6,7 +6,7 @@ namespace Frota.Domain.Enums;
 
 public enum Estado
 {
-    Disponível,
+    Disponivel,
     Manutenção,
     IpvaVencido,
     EmViagem
