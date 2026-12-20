@@ -1,3 +1,4 @@
+using Frota.Api.Endpoints;
 using Frota.Infra.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,4 +11,6 @@ var app = builder.Build();
 
 app.MapGet("/", () => "Hello World!");
 
+
+app.MapVeiculoEndpoints();
 app.Run();
