@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Frota.Infra.Migrations;
 
 /// <inheritdoc />
-public partial class _20261219000412_InitialCreate : Migration
+public partial class _20261220024958_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -37,7 +37,7 @@ public partial class _20261219000412_InitialCreate : Migration
                     .Annotation("SqlServer:Identity", "1, 1"),
                 Nome = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                 Modelo = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                Ano = table.Column<DateOnly>(type: "date", nullable: false),
+                Ano = table.Column<int>(type: "int", nullable: false),
                 Placa = table.Column<string>(type: "NVARCHAR(10)", maxLength: 10, nullable: false),
                 CapacidadeCarga = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
                 QuilometragemAtual = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
@@ -58,7 +58,7 @@ public partial class _20261219000412_InitialCreate : Migration
                     .Annotation("SqlServer:Identity", "1, 1"),
                 UsuarioId = table.Column<int>(type: "int", nullable: false),
                 Cpf = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                NumeroCnh = table.Column<int>(type: "int", nullable: false),
+                NumeroCnh = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                 CategoriaCnh = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                 ValidadeCnh = table.Column<DateTime>(type: "datetime2", nullable: false)
             },
@@ -82,7 +82,7 @@ public partial class _20261219000412_InitialCreate : Migration
                 IdVeiculo = table.Column<int>(type: "int", nullable: false),
                 IdMotorista = table.Column<int>(type: "int", nullable: false),
                 DataHora = table.Column<DateTime>(type: "datetime2", nullable: false),
-                QuantidadeLitros = table.Column<float>(type: "real", nullable: false),
+                QuantidadeLitros = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
                 ValorTotal = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
                 OdometroKm = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false)
             },
@@ -112,20 +112,20 @@ public partial class _20261219000412_InitialCreate : Migration
             {
                 Id = table.Column<int>(type: "int", nullable: false)
                     .Annotation("SqlServer:Identity", "1, 1"),
-                Idveiculo = table.Column<int>(type: "int", nullable: false),
+                IdVeiculo = table.Column<int>(type: "int", nullable: false),
                 IdMotorista = table.Column<int>(type: "int", nullable: false),
-                IdOperadorEntrada = table.Column<int>(type: "int", nullable: false),
+                IdOperadorEntrada = table.Column<int>(type: "int", nullable: true),
                 IdOperadorSaida = table.Column<int>(type: "int", nullable: false),
-                KmInicio = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
-                KmFim = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
-                HorarioRetorno = table.Column<DateTime>(type: "datetime2", nullable: false),
+                KmInicial = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: false),
+                KmFinal = table.Column<decimal>(type: "decimal(10,2)", precision: 10, scale: 2, nullable: true),
+                HorarioRetorno = table.Column<DateTime>(type: "datetime2", nullable: true),
                 HorarioSaida = table.Column<DateTime>(type: "datetime2", nullable: false),
-                Resultado = table.Column<int>(type: "int", nullable: false)
+                Resultado = table.Column<int>(type: "int", nullable: true)
             },
             constraints: table =>
             {
                 table.PrimaryKey("PK_Viagens", x => x.Id);
-                table.CheckConstraint("CK_Viagem_KmFim_KmInicio", "KmFim IS NULL OR KmFim >= KmInicio");
+                table.CheckConstraint("CK_Viagem_KmFinal_KmInicial", "KmFinal IS NULL OR KmFinal >= KmInicial");
                 table.ForeignKey(
                     name: "FK_Viagens_Motorista",
                     column: x => x.IdMotorista,
@@ -146,7 +146,7 @@ public partial class _20261219000412_InitialCreate : Migration
                     onDelete: ReferentialAction.Restrict);
                 table.ForeignKey(
                     name: "FK_Viagens_Veiculo",
-                    column: x => x.Idveiculo,
+                    column: x => x.IdVeiculo,
                     principalTable: "Veiculos",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Restrict);
@@ -310,9 +310,9 @@ public partial class _20261219000412_InitialCreate : Migration
             column: "IdOperadorSaida");
 
         migrationBuilder.CreateIndex(
-            name: "IX_Viagens_Idveiculo",
+            name: "IX_Viagens_IdVeiculo",
             table: "Viagens",
-            column: "Idveiculo");
+            column: "IdVeiculo");
 
         migrationBuilder.CreateIndex(
             name: "IX_ViagensEstornos_IdGestor_PerfilGestor",

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Frota.Infra.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261219000412_InitialCreate")]
-partial class _20261219000412_InitialCreate
+[Migration("20261220024958_InitialCreate")]
+partial class _20261220024958_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -46,8 +46,9 @@ partial class _20261219000412_InitialCreate
                     .HasPrecision(10, 2)
                     .HasColumnType("decimal(10,2)");
 
-                b.Property<float>("QuantidadeLitros")
-                    .HasColumnType("real");
+                b.Property<decimal>("QuantidadeLitros")
+                    .HasPrecision(10, 2)
+                    .HasColumnType("decimal(10,2)");
 
                 b.Property<decimal>("ValorTotal")
                     .HasPrecision(10, 2)
@@ -129,8 +130,10 @@ partial class _20261219000412_InitialCreate
                     .HasMaxLength(150)
                     .HasColumnType("nvarchar(150)");
 
-                b.Property<int>("NumeroCnh")
-                    .HasColumnType("int");
+                b.Property<string>("NumeroCnh")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
 
                 b.Property<int>("UsuarioId")
                     .HasColumnType("int");
@@ -231,8 +234,8 @@ partial class _20261219000412_InitialCreate
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<DateOnly>("Ano")
-                    .HasColumnType("date");
+                b.Property<int>("Ano")
+                    .HasColumnType("int");
 
                 b.Property<int>("AnoIpva")
                     .HasColumnType("int");
@@ -283,7 +286,7 @@ partial class _20261219000412_InitialCreate
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<DateTime>("HorarioRetorno")
+                b.Property<DateTime?>("HorarioRetorno")
                     .HasColumnType("datetime2");
 
                 b.Property<DateTime>("HorarioSaida")
@@ -292,24 +295,24 @@ partial class _20261219000412_InitialCreate
                 b.Property<int>("IdMotorista")
                     .HasColumnType("int");
 
-                b.Property<int>("IdOperadorEntrada")
+                b.Property<int?>("IdOperadorEntrada")
                     .HasColumnType("int");
 
                 b.Property<int>("IdOperadorSaida")
                     .HasColumnType("int");
 
-                b.Property<int>("Idveiculo")
+                b.Property<int>("IdVeiculo")
                     .HasColumnType("int");
 
-                b.Property<decimal>("KmFim")
+                b.Property<decimal?>("KmFinal")
                     .HasPrecision(10, 2)
                     .HasColumnType("decimal(10,2)");
 
-                b.Property<decimal>("KmInicio")
+                b.Property<decimal>("KmInicial")
                     .HasPrecision(10, 2)
                     .HasColumnType("decimal(10,2)");
 
-                b.Property<int>("Resultado")
+                b.Property<int?>("Resultado")
                     .HasColumnType("int");
 
                 b.HasKey("Id");
@@ -320,11 +323,11 @@ partial class _20261219000412_InitialCreate
 
                 b.HasIndex("IdOperadorSaida");
 
-                b.HasIndex("Idveiculo");
+                b.HasIndex("IdVeiculo");
 
                 b.ToTable("Viagens", t =>
                     {
-                        t.HasCheckConstraint("CK_Viagem_KmFim_KmInicio", "KmFim IS NULL OR KmFim >= KmInicio");
+                        t.HasCheckConstraint("CK_Viagem_KmFinal_KmInicial", "KmFinal IS NULL OR KmFinal >= KmInicial");
                     });
             });
 
@@ -433,7 +436,6 @@ partial class _20261219000412_InitialCreate
                     .WithMany()
                     .HasForeignKey("IdOperadorEntrada")
                     .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
                     .HasConstraintName("FK_Viagens_OperadorEntrada");
 
                 b.HasOne("Frota.Domain.Models.Usuario", null)
@@ -445,7 +447,7 @@ partial class _20261219000412_InitialCreate
 
                 b.HasOne("Frota.Domain.Models.Veiculo", "Veiculo")
                     .WithMany()
-                    .HasForeignKey("Idveiculo")
+                    .HasForeignKey("IdVeiculo")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("FK_Viagens_Veiculo");

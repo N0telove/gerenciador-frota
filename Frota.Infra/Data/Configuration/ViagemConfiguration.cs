@@ -13,10 +13,10 @@ public class ViagemConfiguration : IEntityTypeConfiguration<Viagem>
     {
         builder.ToTable("Viagens", v =>
         {
-            v.HasCheckConstraint("CK_Viagem_KmFim_KmInicio", "KmFim IS NULL OR KmFim >= KmInicio");
+            v.HasCheckConstraint("CK_Viagem_KmFinal_KmInicial", "KmFinal IS NULL OR KmFinal >= KmInicial");
         });
 
-        builder.HasIndex(v => v.Idveiculo);
+        builder.HasIndex(v => v.IdVeiculo);
         builder.HasIndex(v => v.IdMotorista);
 
 
@@ -28,7 +28,7 @@ public class ViagemConfiguration : IEntityTypeConfiguration<Viagem>
 
         builder.HasOne(v => v.Veiculo)
                 .WithMany()
-                .HasForeignKey(v => v.Idveiculo)
+                .HasForeignKey(v => v.IdVeiculo)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("FK_Viagens_Veiculo");
 
