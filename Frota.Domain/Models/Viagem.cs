@@ -68,9 +68,11 @@ public class Viagem
         Ocorrencias.Add(ocorrencia);
     }
 
-    public void EstornarViagem(int idOperadorEntrada, decimal kmFinal)
+    public void EstornarViagem()
     {
-        FinalizarViagem(idOperadorEntrada, kmFinal);
+        if (Resultado is null)
+            throw new InvalidOperationException("Não é possível estornar uma viagem que não foi finalizada.");
+
         Resultado = Enums.Resultado.Estornado;
     }
     public void CancelarViagem(int idOperadorEntrada, decimal kmFinal)

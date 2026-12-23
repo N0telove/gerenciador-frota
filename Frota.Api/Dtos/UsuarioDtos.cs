@@ -5,7 +5,7 @@ namespace Frota.Api.Dtos;
 public record CriarUsuarioRequest(
     string Login,
     string Nome,
-    string SenhaHash,
+    string Senha,
     Perfil Perfil);
 
 public record UsuarioResumoResponse(
@@ -22,6 +22,6 @@ public record UsuarioDetalheResponse(
     bool Ativo);
 
 public record AtualizarDadosRequest(
-    string? SenhaHash,
+    string? Senha,
     string? Nome
     );

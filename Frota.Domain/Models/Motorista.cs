@@ -36,18 +36,21 @@ public class Motorista
         ValidadeCnh = validadeCnh.Date;
     }
 
-    public void AtualizarCnh(DateTime validade, string? categoria = null)
+    public void AtualizarCnh(DateTime? validade = null, string? categoria = null)
     {
-        var categoriaCnh = categoria ?? CategoriaCnh;
+        if (validade is null && string.IsNullOrWhiteSpace(categoria))
+            throw new ArgumentException("Dados inválidos.");
 
-        if (string.IsNullOrWhiteSpace(categoriaCnh))
-            throw new ArgumentException("Categoria inválida.", nameof(categoria));
-        if (validade < DateTime.UtcNow)
-            throw new ArgumentOutOfRangeException(nameof(validade), "Data inválida.");
+        if (validade is not null)
+        {
+            if (validade < DateTime.UtcNow)
+                throw new ArgumentOutOfRangeException(nameof(validade), "Data inválida.");
+            ValidadeCnh = validade.Value.Date;
+        }
 
-        CategoriaCnh = categoriaCnh;
-        ValidadeCnh = validade.Date;
+        if (!string.IsNullOrWhiteSpace(categoria))
+            CategoriaCnh = categoria;
     }
 
-    public bool CnhEstaValida(DateTime dataReferencia) => ValidadeCnh.Date >= dataReferencia.Date;
+    public bool CnhEstaValida() => ValidadeCnh.Date >= DateTime.UtcNow.Date;
 }

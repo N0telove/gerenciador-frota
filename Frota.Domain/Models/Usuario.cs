@@ -49,7 +49,7 @@ public class Usuario
         Ativo = false;
     }
 
-    public void EditarConta(string? senhaHash, string? nome = null)
+    public void EditarConta(string? senhaHash = null, string? nome = null)
     {
         if (string.IsNullOrWhiteSpace(senhaHash) && string.IsNullOrWhiteSpace(nome))
             throw new ArgumentException("Dados inválidos.");

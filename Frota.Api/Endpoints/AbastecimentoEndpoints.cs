@@ -10,7 +10,7 @@ public static class AbastecimentoEndpoints
     public static void MapAbastecimentoEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/abastecimentos")
-            .WithTags("Abastecimentos");
+            .WithTags("Abastecimentos").RequireAuthorization();
 
         group.MapGet("/", async (AppDbContext context) =>
         {

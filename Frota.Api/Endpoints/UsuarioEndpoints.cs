@@ -1,6 +1,7 @@
 ﻿using Frota.Api.Dtos;
 using Frota.Domain.Models;
 using Frota.Infra.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Frota.Api.Endpoints;
@@ -9,7 +10,7 @@ public static class UsuarioEndpoints
 {
     public static void MapUsuarioEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/usuarios").WithTags("Usuarios");
+        var group = app.MapGroup("/api/usuarios").WithTags("Usuarios").RequireAuthorization();
 
         group.MapGet("/", async (AppDbContext context) =>
         {
@@ -42,7 +43,7 @@ public static class UsuarioEndpoints
             return usuario is null ? Results.NotFound() : Results.Ok(usuario);
         }).WithName("ObterUsuarioPorId");
 
-        group.MapPost("/", async (CriarUsuarioRequest request, AppDbContext context) =>
+        group.MapPost("/", async (CriarUsuarioRequest request, AppDbContext context, IPasswordHasher<Usuario> passwordHasher) =>
         {
             if (string.IsNullOrWhiteSpace(request.Login))
                 return Results.BadRequest(new { mensagem = $"Login inválido: {request.Login}." });
@@ -53,10 +54,13 @@ public static class UsuarioEndpoints
             if (loginExiste)
                 return Results.Conflict(new { mensagem = $"Login já cadastrado: {loginNormalizado}." });
 
+            var senhaHash = passwordHasher.HashPassword(null!, request.Senha);
+
+
             var usuario = new Usuario(
                 loginNormalizado,
                 request.Nome,
-                request.SenhaHash,
+                senhaHash,
                 request.Perfil
                 );
 
@@ -102,7 +106,7 @@ public static class UsuarioEndpoints
             if (usuario is null)
                 return Results.NotFound();
 
-            usuario.EditarConta(request.SenhaHash, request.Nome);
+            usuario.EditarConta(request.Senha, request.Nome);
             await context.SaveChangesAsync();
 
             return Results.Ok();

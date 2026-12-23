@@ -10,7 +10,7 @@ public static class ViagemEndpoints
     public static void MapViagemEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/viagens")
-            .WithTags("Viagens");
+            .WithTags("Viagens").RequireAuthorization();
 
         group.MapGet("/", async (AppDbContext context) =>
         {
@@ -95,7 +95,6 @@ public static class ViagemEndpoints
                 return Results.NotFound(new { mensagem = $"Veiculo {viagem.IdVeiculo} não encontrada." });
 
             viagem.ValidarViagem(request.IdOperadorRetorno, request.KmFinal);
-            veiculo.FinalizarViagem(request.KmFinal);
 
             await context.SaveChangesAsync();
 
@@ -112,7 +111,6 @@ public static class ViagemEndpoints
                 return Results.NotFound(new { mensagem = $"Veiculo {viagem.IdVeiculo} não encontrada." });
 
             viagem.CancelarViagem(request.IdOperadorRetorno, request.KmFinal);
-            veiculo.FinalizarViagem(request.KmFinal);
 
             await context.SaveChangesAsync();
 
@@ -213,16 +211,13 @@ public static class ViagemEndpoints
             if (veiculo is null)
                 return Results.NotFound(new { mensagem = $"Veiculo {viagem.IdVeiculo} não encontrada." });
 
-
-
             var viagemEstorno = new ViagemEstorno(
                 request.ViagemId,
                 request.GestorId,
                 request.Justificativa
                 );
 
-            viagem.EstornarViagem(request.OperadorEntradaId, request.KmFinal);
-            veiculo.FinalizarViagem(request.KmFinal);
+            viagem.EstornarViagem();
 
             context.ViagensEstornos.Add(viagemEstorno);
             await context.SaveChangesAsync();

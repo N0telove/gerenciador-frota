@@ -1,8 +1,17 @@
 using Frota.Api.Endpoints;
 using Frota.Api.Handlers;
+using Frota.Api.Services;
+using Frota.Domain.Models;
+using static Frota.Domain.Enums.Perfil;
 using Frota.Infra.Data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,8 +22,67 @@ builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<TokenService>();
+
+var keyJwt = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("Chave JWT não foi configurada.");
+
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(keyJwt)),
+            ClockSkew = TimeSpan.Zero
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var cache = context.HttpContext.RequestServices.GetRequiredService<IMemoryCache>();
+                var jti = context.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+
+                if (jti is not null && cache.TryGetValue($"blacklist:{jti}", out _))
+                    context.Fail("Token revogado.");
+
+                return Task.CompletedTask;
+            }
+
+        };
+    });
+
+builder.Services.AddAuthorization();
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>();
+
+    if (!await context.Usuarios.AnyAsync())
+    {
+        var senhaInicial = app.Configuration["Seed:AdminPassword"] ?? "Admin@123";
+        var hash = hasher.HashPassword(null!, senhaInicial);
+
+        var admin = new Usuario("Gestor", "Administrado", hash, Gestor);
+        context.Usuarios.Add(admin);
+        await context.SaveChangesAsync();
+    }   
+}
+
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseExceptionHandler();
 app.MapGet("/", () => "Hello World!");
 
@@ -24,5 +92,10 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+app.MapAuthEndpoints();
+app.MapViagemEndpoints();
+app.MapUsuarioEndpoints();
+app.MapMotoristaEndpoints();
+app.MapAbastecimentoEndpoints();
 app.MapVeiculoEndpoints();
 app.Run();

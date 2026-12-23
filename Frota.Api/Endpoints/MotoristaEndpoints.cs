@@ -11,7 +11,7 @@ public static class MotoristaEndpoints
     public static void MapMotoristaEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/motoristas")
-            .WithTags("Motoristas");
+            .WithTags("Motoristas").RequireAuthorization();
 
         group.MapGet("/", async (AppDbContext context) =>
         {

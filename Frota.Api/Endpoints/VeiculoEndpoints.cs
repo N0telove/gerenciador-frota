@@ -10,7 +10,7 @@ public static class VeiculoEndpoints
     public static void MapVeiculoEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/veiculos")
-                        .WithTags("Veiculos");
+                        .WithTags("Veiculos").RequireAuthorization();
 
         group.MapGet("/", async (AppDbContext context) =>
         {
