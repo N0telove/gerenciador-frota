@@ -24,7 +24,7 @@ public static class AbastecimentoEndpoints
             .ToListAsync();
 
             return Results.Ok(abastecimentos);
-        });
+        }).RequireAuthorization("Operacional");
 
         group.MapGet("/{id:int}", async (int id, AppDbContext context) =>
         {
@@ -42,7 +42,7 @@ public static class AbastecimentoEndpoints
                                 .FirstOrDefaultAsync();
 
             return abastecimento is null ? Results.NotFound() : Results.Ok(abastecimento);
-        }).WithName("ObterAbastecimentoPorId");
+        }).WithName("ObterAbastecimentoPorId").RequireAuthorization("Operacional");
 
         group.MapPost("/", async (CriarAbastecimentoRequest request, AppDbContext context) =>
         {
@@ -85,7 +85,7 @@ public static class AbastecimentoEndpoints
             .ToListAsync();
 
             return Results.Ok(abastecimentosEstornos);
-        });
+        }).RequireAuthorization("Operacional");
 
         group.MapGet("/estornos/{id:int}", async (int id, AppDbContext context) =>
         {
@@ -101,7 +101,7 @@ public static class AbastecimentoEndpoints
                                 .FirstOrDefaultAsync();
 
             return abastecimentoEstornos is null ? Results.NotFound() : Results.Ok(abastecimentoEstornos);
-        }).WithName("ObterAbastecimentoEstornoPorId");
+        }).WithName("ObterAbastecimentoEstornoPorId").RequireAuthorization("Operacional");
 
         group.MapPost("/estornos", async (CriarAbastecimentoEstornoRequest request, AppDbContext context) =>
         {
@@ -122,7 +122,7 @@ public static class AbastecimentoEndpoints
                 abastecimentoEstorno.Justificativa);
 
             return Results.CreatedAtRoute("ObterAbastecimentoEstornoPorId", new { id = abastecimentoEstorno.Id }, response);
-        });
+        }).RequireAuthorization("ApenasGestor");
 
     }
 }

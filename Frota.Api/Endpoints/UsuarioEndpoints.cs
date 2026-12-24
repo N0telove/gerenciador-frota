@@ -24,7 +24,7 @@ public static class UsuarioEndpoints
             .ToListAsync();
 
             return Results.Ok(usuarios);
-        });
+        }).RequireAuthorization("Operacional");
 
         group.MapGet("/{id:int}", async (int id, AppDbContext context) =>
         {
@@ -41,7 +41,7 @@ public static class UsuarioEndpoints
             .FirstOrDefaultAsync();
 
             return usuario is null ? Results.NotFound() : Results.Ok(usuario);
-        }).WithName("ObterUsuarioPorId");
+        }).WithName("ObterUsuarioPorId").RequireAuthorization("Operacional");
 
         group.MapPost("/", async (CriarUsuarioRequest request, AppDbContext context, IPasswordHasher<Usuario> passwordHasher) =>
         {
@@ -71,7 +71,7 @@ public static class UsuarioEndpoints
                 usuario.Id, usuario.Login, usuario.Nome, usuario.Perfil, usuario.Ativo);
 
             return Results.CreatedAtRoute("ObterUsuarioPorId", new { id = usuario.Id }, response);
-        });
+        }).RequireAuthorization("ApenasGestor");
 
         group.MapPatch("/{id:int}/ativarConta", async (int id, AppDbContext context) =>
         {

@@ -24,7 +24,7 @@ public static class MotoristaEndpoints
                             .ToListAsync();
 
             return Results.Ok(motoristas);
-        });
+        }).RequireAuthorization("Operacional");
 
         group.MapGet("/{id:int}", async (int id, AppDbContext context) =>
         {
@@ -41,7 +41,7 @@ public static class MotoristaEndpoints
                                 .FirstOrDefaultAsync();
 
             return motorista is null ? Results.NotFound() : Results.Ok(motorista);
-        }).WithName("ObterMotoristaPorId");
+        }).WithName("ObterMotoristaPorId").RequireAuthorization("Operacional");
 
         group.MapPost("/", async (CriarMotoristaRequest request, AppDbContext context) =>
         {
@@ -49,7 +49,7 @@ public static class MotoristaEndpoints
                 return Results.BadRequest(new { mensagem = $"Cpf inválido: {request.Cpf}." });
 
             if (!await context.Usuarios.AnyAsync(u => u.Id == request.UsuarioId))
-                return Results.NotFound(new { mensagem = $"Não há usuário corresponde ao Id informado: {request.UsuarioId}."});
+                return Results.NotFound(new { mensagem = $"Não há usuário corresponde ao Id informado: {request.UsuarioId}." });
 
             if (await context.Motoristas.AnyAsync(m => m.UsuarioId == request.UsuarioId))
                 return Results.Conflict(new { mensagem = $"Não é possível cadastrar o usuário como motorista: {request.UsuarioId}." });
@@ -75,7 +75,7 @@ public static class MotoristaEndpoints
                 motorista.CategoriaCnh, motorista.ValidadeCnh);
 
             return Results.CreatedAtRoute("ObterMotoristaPorId", new { id = motorista.Id }, response);
-        });
+        }).RequireAuthorization("ApenasGestor");
 
         group.MapPatch("/{id:int}/cnh", async (int id, AtualizarCnhRequest request, AppDbContext context) =>
         {
@@ -88,6 +88,6 @@ public static class MotoristaEndpoints
             await context.SaveChangesAsync();
 
             return Results.Ok();
-        });
+        }).RequireAuthorization("Operacional");
     }
 }

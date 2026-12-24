@@ -26,7 +26,7 @@ public static class ViagemEndpoints
             .ToListAsync();
 
             return Results.Ok(viagens);
-        });
+        }).RequireAuthorization("Operacional");
 
         group.MapGet("/{id:int}", async (int id, AppDbContext context) =>
         {
@@ -48,7 +48,7 @@ public static class ViagemEndpoints
             .FirstOrDefaultAsync();
 
             return viagem is null ? Results.NotFound() : Results.Ok(viagem);
-        }).WithName("ObterViagemPorId");
+        }).WithName("ObterViagemPorId").RequireAuthorization("Operacional");
 
         group.MapPost("/", async (CriarViagemRequest request, AppDbContext context) =>
         {
@@ -81,7 +81,7 @@ public static class ViagemEndpoints
             viagem.Ocorrencias);
 
             return Results.CreatedAtRoute("ObterViagemPorId", new { id = viagem.Id }, response);
-        });
+        }).RequireAuthorization("Operacional");
 
         // rotas de estado
 
@@ -99,7 +99,7 @@ public static class ViagemEndpoints
             await context.SaveChangesAsync();
 
             return Results.Ok();
-        });
+        }).RequireAuthorization("Operacional");
 
         group.MapPost("/{id:int}/cancelar", async (int id, FinalizarViagem request, AppDbContext context) =>
         {
@@ -115,7 +115,7 @@ public static class ViagemEndpoints
             await context.SaveChangesAsync();
 
             return Results.Ok();
-        });
+        }).RequireAuthorization("ApenasGestor");
 
         // Ocorrencia
 
@@ -130,7 +130,7 @@ public static class ViagemEndpoints
             .ToListAsync();
 
             return Results.Ok(ocorrencias);
-        });
+        }).RequireAuthorization("Operacional");
 
         group.MapGet("/ocorrencia/{id:int}", async (int id, AppDbContext context) =>
         {
@@ -145,7 +145,7 @@ public static class ViagemEndpoints
             .FirstOrDefaultAsync();
 
             return ocorrencia is null ? Results.NotFound() : Results.Ok(ocorrencia);
-        }).WithName("ObterOcorrenciaPorId");
+        }).WithName("ObterOcorrenciaPorId").RequireAuthorization("Operacional");
 
         group.MapPost("/ocorrencia", async (CriarOcorrenciaRequest request, AppDbContext context) =>
         {
@@ -184,7 +184,7 @@ public static class ViagemEndpoints
             .ToListAsync();
 
             return Results.Ok(viagensEstornos);
-        });
+        }).RequireAuthorization("Operacional");
 
         group.MapGet("/estornos/{id:int}", async (int id, AppDbContext context) =>
         {
@@ -200,7 +200,7 @@ public static class ViagemEndpoints
                                 .FirstOrDefaultAsync();
 
             return viagemEstorno is null ? Results.NotFound() : Results.Ok(viagemEstorno);
-        }).WithName("ObterViagemEstornoPorId");
+        }).WithName("ObterViagemEstornoPorId").RequireAuthorization("Operacional");
 
         group.MapPost("/estornos", async (CriarViagemEstornoRequest request, AppDbContext context) =>
         {
@@ -230,7 +230,7 @@ public static class ViagemEndpoints
                 viagemEstorno.Justificativa);
 
             return Results.CreatedAtRoute("ObterViagemEstornoPorId", new { id = viagemEstorno.Id }, response);
-        });
+        }).RequireAuthorization("ApenasGestor");
 
     }
 }

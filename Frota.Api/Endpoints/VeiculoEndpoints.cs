@@ -26,7 +26,7 @@ public static class VeiculoEndpoints
 
             return Results.Ok(veiculos);
 
-        });
+        }).RequireAuthorization("Operacional");
 
         group.MapGet("/{id:int}", async (int id, AppDbContext context) =>
         {
@@ -40,7 +40,7 @@ public static class VeiculoEndpoints
                             .FirstOrDefaultAsync();
 
             return veiculo is null ? Results.NotFound() : Results.Ok(veiculo);
-        }).WithName("ObterVeiculoPorId");
+        }).WithName("ObterVeiculoPorId").RequireAuthorization("Operacional");
 
 
         group.MapPost("/", async (CriarVeiculoRequest request, AppDbContext context) =>
@@ -80,7 +80,7 @@ public static class VeiculoEndpoints
 
             return Results.CreatedAtRoute("ObterVeiculoPorId", new { id = veiculo.Id }, response);
 
-        });
+        }).RequireAuthorization("ApenasGestor");
 
         group.MapPost("/{id:int}/manutencao", async (int id, AppDbContext dbContext) =>
         {
@@ -94,7 +94,7 @@ public static class VeiculoEndpoints
             await dbContext.SaveChangesAsync();
             return Results.Ok();
 
-        });
+        }).RequireAuthorization("Operacional");
 
         group.MapPost("/{id:int}/disponibilizar", async (int id, AppDbContext dbContext) =>
         {
@@ -107,6 +107,6 @@ public static class VeiculoEndpoints
             await dbContext.SaveChangesAsync();
             return Results.Ok();
 
-        });
+        }).RequireAuthorization("Operacional");
     }
 }
