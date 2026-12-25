@@ -3,4 +3,5 @@
   <Project Path="Frota.Domain/Frota.Domain.csproj" />
   <Project Path="Frota.Infra/Frota.Infra.csproj" />
   <Project Path="Frota.Testes/Frota.Testes.csproj" />
+  <Project Path="Frota.WinForms/Frota.WinForms.csproj" Id="7d4ca00a-d2f9-4f9a-acca-fcfa5fcedbd1" />
 </Solution>
