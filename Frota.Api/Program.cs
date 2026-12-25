@@ -14,6 +14,7 @@ using Scalar.AspNetCore;
 using System.Text;
 using Frota.Domain.Enums;
 using Microsoft.OpenApi;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,11 @@ builder.Services.AddOpenApi(options =>
 
         return Task.CompletedTask;
     });
+});
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

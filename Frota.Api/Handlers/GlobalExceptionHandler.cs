@@ -3,12 +3,19 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Frota.Api.Handlers;
 
-public class GlobalExceptionHandler : IExceptionHandler
+public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, 
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext, 
         Exception exception,
         CancellationToken cancellationToken)
     {
+        logger.LogError(
+            exception,
+            "Exceção não tratada ao processar {Method} {Path}",
+            httpContext.Request.Method,
+            httpContext.Request.Path);
+
         var (statusCode, title, detail) = exception switch
         {
             ArgumentException ex => (StatusCodes.Status400BadRequest, "Dados inválidos", ex.Message),
