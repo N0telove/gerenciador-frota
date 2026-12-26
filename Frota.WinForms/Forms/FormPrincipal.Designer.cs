@@ -28,17 +28,31 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             pnlPrincipal = new Panel();
+            pnlAviso = new Panel();
+            lblAviso = new Label();
+            dgvUsuarios = new DataGridView();
             btnSair = new Button();
             btnCadastrar = new Button();
             lblTitle = new Label();
             lblPerfil = new Label();
+            tmrAviso = new System.Windows.Forms.Timer(components);
+            colId = new DataGridViewTextBoxColumn();
+            colNome = new DataGridViewTextBoxColumn();
+            colStatus = new DataGridViewTextBoxColumn();
+            colAcao = new DataGridViewButtonColumn();
+            colPerfil = new DataGridViewTextBoxColumn();
             pnlPrincipal.SuspendLayout();
+            pnlAviso.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvUsuarios).BeginInit();
             SuspendLayout();
             // 
             // pnlPrincipal
             // 
             pnlPrincipal.BackColor = Color.Aquamarine;
+            pnlPrincipal.Controls.Add(pnlAviso);
+            pnlPrincipal.Controls.Add(dgvUsuarios);
             pnlPrincipal.Controls.Add(btnSair);
             pnlPrincipal.Controls.Add(btnCadastrar);
             pnlPrincipal.Controls.Add(lblTitle);
@@ -48,6 +62,48 @@
             pnlPrincipal.Name = "pnlPrincipal";
             pnlPrincipal.Size = new Size(800, 450);
             pnlPrincipal.TabIndex = 0;
+            // 
+            // pnlAviso
+            // 
+            pnlAviso.BackColor = Color.LightCoral;
+            pnlAviso.Controls.Add(lblAviso);
+            pnlAviso.Location = new Point(0, 3);
+            pnlAviso.Name = "pnlAviso";
+            pnlAviso.Size = new Size(250, 257);
+            pnlAviso.TabIndex = 7;
+            pnlAviso.Visible = false;
+            // 
+            // lblAviso
+            // 
+            lblAviso.AutoSize = true;
+            lblAviso.Font = new Font("Times New Roman", 12F, FontStyle.Bold);
+            lblAviso.ForeColor = Color.White;
+            lblAviso.Location = new Point(24, 47);
+            lblAviso.MaximumSize = new Size(200, 0);
+            lblAviso.Name = "lblAviso";
+            lblAviso.Size = new Size(0, 23);
+            lblAviso.TabIndex = 0;
+            // 
+            // dgvUsuarios
+            // 
+            dgvUsuarios.AllowUserToAddRows = false;
+            dgvUsuarios.AllowUserToDeleteRows = false;
+            dgvUsuarios.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvUsuarios.BackgroundColor = SystemColors.ButtonFace;
+            dgvUsuarios.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvUsuarios.Columns.AddRange(new DataGridViewColumn[] { colId, colNome, colStatus, colAcao, colPerfil });
+            dgvUsuarios.GridColor = SystemColors.ControlLightLight;
+            dgvUsuarios.Location = new Point(164, 103);
+            dgvUsuarios.MultiSelect = false;
+            dgvUsuarios.Name = "dgvUsuarios";
+            dgvUsuarios.ReadOnly = true;
+            dgvUsuarios.RowHeadersVisible = false;
+            dgvUsuarios.RowHeadersWidth = 51;
+            dgvUsuarios.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvUsuarios.Size = new Size(488, 286);
+            dgvUsuarios.TabIndex = 6;
+            dgvUsuarios.CellContentClick += dgvUsuarios_CellContentClick;
+            dgvUsuarios.CellFormatting += dgvUsuarios_CellFormatting;
             // 
             // btnSair
             // 
@@ -60,7 +116,7 @@
             btnSair.TabIndex = 5;
             btnSair.Text = "Sair";
             btnSair.UseVisualStyleBackColor = false;
-            btnSair.Click += btnSair_click;
+            btnSair.Click += BtnSair_click;
             // 
             // btnCadastrar
             // 
@@ -99,6 +155,58 @@
             lblPerfil.Size = new Size(0, 22);
             lblPerfil.TabIndex = 0;
             // 
+            // tmrAviso
+            // 
+            tmrAviso.Interval = 3000;
+            tmrAviso.Tick += tmrAviso_Tick;
+            // 
+            // colId
+            // 
+            colId.DataPropertyName = "Id";
+            colId.FillWeight = 20F;
+            colId.HeaderText = "ID";
+            colId.MinimumWidth = 6;
+            colId.Name = "colId";
+            colId.ReadOnly = true;
+            // 
+            // colNome
+            // 
+            colNome.DataPropertyName = "Nome";
+            colNome.FillWeight = 50F;
+            colNome.HeaderText = "Nome";
+            colNome.MinimumWidth = 6;
+            colNome.Name = "colNome";
+            colNome.ReadOnly = true;
+            // 
+            // colStatus
+            // 
+            colStatus.DataPropertyName = "Ativo";
+            colStatus.FillWeight = 35F;
+            colStatus.HeaderText = "Status";
+            colStatus.MinimumWidth = 6;
+            colStatus.Name = "colStatus";
+            colStatus.ReadOnly = true;
+            // 
+            // colAcao
+            // 
+            colAcao.FillWeight = 30F;
+            colAcao.FlatStyle = FlatStyle.Flat;
+            colAcao.HeaderText = "Ação";
+            colAcao.MinimumWidth = 6;
+            colAcao.Name = "colAcao";
+            colAcao.ReadOnly = true;
+            colAcao.Resizable = DataGridViewTriState.True;
+            colAcao.SortMode = DataGridViewColumnSortMode.Automatic;
+            // 
+            // colPerfil
+            // 
+            colPerfil.DataPropertyName = "Perfil";
+            colPerfil.FillWeight = 30F;
+            colPerfil.HeaderText = "Perfil";
+            colPerfil.MinimumWidth = 6;
+            colPerfil.Name = "colPerfil";
+            colPerfil.ReadOnly = true;
+            // 
             // FormPrincipal
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -107,8 +215,12 @@
             Controls.Add(pnlPrincipal);
             Name = "FormPrincipal";
             Text = "FormPrincipal";
+            Load += FormPrincipal_Load;
             pnlPrincipal.ResumeLayout(false);
             pnlPrincipal.PerformLayout();
+            pnlAviso.ResumeLayout(false);
+            pnlAviso.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvUsuarios).EndInit();
             ResumeLayout(false);
         }
 
@@ -119,5 +231,14 @@
         private Button btnCadastrar;
         private Label lblTitle;
         private Button btnSair;
+        private DataGridView dgvUsuarios;
+        private Panel pnlAviso;
+        private Label lblAviso;
+        private System.Windows.Forms.Timer tmrAviso;
+        private DataGridViewTextBoxColumn colId;
+        private DataGridViewTextBoxColumn colNome;
+        private DataGridViewTextBoxColumn colStatus;
+        private DataGridViewButtonColumn colAcao;
+        private DataGridViewTextBoxColumn colPerfil;
     }
 }

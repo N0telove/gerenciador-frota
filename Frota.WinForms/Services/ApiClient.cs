@@ -97,7 +97,70 @@ public class ApiClient
             Dados: usuario,
             StatusCode: response.StatusCode,
             Erro: null);
-
     }
 
+    public async Task<ApiResult<UsuarioResponse>> AtivarUsuarioAsync(int usuarioId)
+    {
+        var response = await _http.PatchAsJsonAsync($"usuarios/{usuarioId}/ativarConta", options);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var erro = await response.Content.ReadAsStringAsync();
+            return new ApiResult<UsuarioResponse>(
+                Sucesso: false,
+                Dados: null,
+                StatusCode: response.StatusCode,
+                Erro: erro);
+        }
+
+        return new ApiResult<UsuarioResponse>(
+            Sucesso: true,
+            Dados: null,
+            StatusCode: response.StatusCode,
+            Erro: null);
+    }
+
+    public async Task<ApiResult<UsuarioResponse>> DesativarContaAsync(int usuarioId)
+    {
+        var response = await _http.PatchAsJsonAsync($"usuarios/{usuarioId}/desativarConta", options);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var erro = await response.Content.ReadAsStringAsync();
+            return new ApiResult<UsuarioResponse>(
+                Sucesso: false,
+                Dados: null,
+                StatusCode: response.StatusCode,
+                Erro: erro);
+        }
+
+        return new ApiResult<UsuarioResponse>(
+            Sucesso: true,
+            Dados: null,
+            StatusCode: response.StatusCode,
+            Erro: null);
+    }
+
+    public async Task<ApiResult<List<UsuarioResponse>>> ListarUsuariosAsync()
+    {
+        var response = await _http.GetAsync("usuarios");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var erro = await response.Content.ReadAsStringAsync();
+            return new ApiResult<List<UsuarioResponse>>(
+                Sucesso: false,
+                Dados: null,
+                StatusCode: response.StatusCode,
+                Erro: erro);
+        }
+
+        var usuarios = await response.Content.ReadFromJsonAsync<List<UsuarioResponse>>(options);
+
+        return new ApiResult<List<UsuarioResponse>>(
+            Sucesso: true,
+            Dados: usuarios,
+            StatusCode: response.StatusCode,
+            Erro: null);
+    }
 }
