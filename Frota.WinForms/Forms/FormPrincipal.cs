@@ -33,18 +33,19 @@ public partial class FormPrincipal : Form
         }
         finally
         {
+            DialogResult = DialogResult.Retry;
             Close();
         }
     }
 
-    private void btnCadastrarUsuario_click(object sender, EventArgs e)
+    private async void btnCadastrarUsuario_click(object sender, EventArgs e)
     {
         using var formCadastro = new FormCadastro(_apiClient);
         var resultado = formCadastro.ShowDialog(this);
 
         if (resultado == DialogResult.OK)
         {
-
+            await CarregarUsuarioAsync();
         }
     }
 
@@ -77,24 +78,33 @@ public partial class FormPrincipal : Form
 
         if (dgvUsuarios.Columns[e.ColumnIndex].Name == "colAcao")
         {
-            var cell = dgvUsuarios.Rows[e.RowIndex].Cells[e.ColumnIndex];
+            bool usuarioLogado = usuario.Id == _apiClient.UsuarioId;
 
-            if (usuario.Ativo)
+            if (usuarioLogado)
             {
-                cell.Value = "Desativar";
-                cell.Style.BackColor = Color.IndianRed;
-                cell.Style.ForeColor = Color.White;
-                cell.Style.SelectionBackColor = Color.Firebrick;
-                cell.Style.SelectionForeColor = Color.White;
+                e.Value = "Você";
+                e.CellStyle.BackColor = Color.Gray;
+                e.CellStyle.ForeColor = Color.White;
+                e.CellStyle.SelectionBackColor = Color.DimGray;
+                e.CellStyle.SelectionForeColor = Color.White;
+            }
+            else if (usuario.Ativo)
+            {
+                e.Value = "Desativar";
+                e.CellStyle.BackColor = Color.IndianRed;
+                e.CellStyle.ForeColor = Color.White;
+                e.CellStyle.SelectionBackColor = Color.Firebrick;
+                e.CellStyle.SelectionForeColor = Color.White;
             }
             else
             {
-                cell.Value = "Ativar";
-                cell.Style.BackColor = Color.SeaGreen;
-                cell.Style.ForeColor = Color.White;
-                cell.Style.SelectionBackColor = Color.DarkGreen;
-                cell.Style.SelectionForeColor = Color.White;
+                e.Value = "Ativar";
+                e.CellStyle.BackColor = Color.SeaGreen;
+                e.CellStyle.ForeColor = Color.White;
+                e.CellStyle.SelectionBackColor = Color.DarkGreen;
+                e.CellStyle.SelectionForeColor = Color.White;
             }
+            e.FormattingApplied = true;
         }
     }
 
@@ -104,6 +114,9 @@ public partial class FormPrincipal : Form
         if (dgvUsuarios.Columns[e.ColumnIndex].Name != "colAcao") return;
 
         if (dgvUsuarios.Rows[e.RowIndex].DataBoundItem is not UsuarioResponse usuario)
+            return;
+
+        if (usuario.Id == _apiClient.UsuarioId)
             return;
 
         dgvUsuarios.Enabled = false;
@@ -152,6 +165,12 @@ public partial class FormPrincipal : Form
         {
             await CarregarUsuarioAsync();
         }
+        else
+        {
+            dgvUsuarios.Visible = false;
+            btnAtualizar.Visible = false;
+            btnAtualizar.Enabled = false;
+        }
     }
 
     private async Task CarregarUsuarioAsync()
@@ -171,6 +190,23 @@ public partial class FormPrincipal : Form
         catch (HttpRequestException)
         {
             MostrarAviso("Não foi possível conectar à API.");
+        }
+    }
+
+    private async void BtnAtualizar_Click(object sender, EventArgs e)
+    {
+        btnAtualizar.Enabled = false;
+        Cursor = Cursors.WaitCursor;
+        btnAtualizar.Text = "Atualizando..";
+        try
+        {
+            await CarregarUsuarioAsync();
+        }
+        finally
+        {
+            btnAtualizar.Enabled = true;
+            Cursor = Cursors.Default;
+            btnAtualizar.Text = "Atualizar";
         }
     }
 }

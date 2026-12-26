@@ -17,10 +17,17 @@ internal static class Program
 
         var apiClient = new ApiClient(" http://localhost:5119/api/");
 
-        using var formLogin = new FormLogin(apiClient);
-        if (formLogin.ShowDialog() == DialogResult.OK)
+        while (true)
         {
-            Application.Run(new FormPrincipal(apiClient));
+            using var formLogin = new FormLogin(apiClient);
+            if (formLogin.ShowDialog() != DialogResult.OK)
+                break;
+
+            using var formPrincipal = new FormPrincipal(apiClient);
+            var resultado = formPrincipal.ShowDialog();
+
+            if (resultado != DialogResult.Retry)
+                break;
         }
     }
 }

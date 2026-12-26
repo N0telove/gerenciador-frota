@@ -21,6 +21,7 @@ public class ApiClient
 
     public string? PerfilAtual { get; private set; }
     public string? LoginAtual { get; private set; }
+    public int UsuarioId { get; private set; }
 
     public ApiClient(string baseUrl)
     {
@@ -30,13 +31,14 @@ public class ApiClient
         };
     }
 
-    public void DefinirToken(string token, string login, string perfil)
+    public void DefinirToken(string token, string login, string perfil, int usuarioId)
     {
         _http.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", token);
 
         LoginAtual = login;
         PerfilAtual = perfil;
+        UsuarioId = usuarioId;
     }
 
     public void LimparToken()
@@ -56,7 +58,7 @@ public class ApiClient
         var dados = await response.Content.ReadFromJsonAsync<LoginResponse>(options);
         if (dados is not null)
         {
-            DefinirToken(dados.Token, dados.Login, dados.Perfil);
+            DefinirToken(dados.Token, dados.Login, dados.Perfil, dados.UsuarioId);
         }
 
         return dados;

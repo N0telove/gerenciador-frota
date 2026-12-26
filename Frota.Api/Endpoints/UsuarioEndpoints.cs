@@ -3,6 +3,7 @@ using Frota.Domain.Models;
 using Frota.Infra.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace Frota.Api.Endpoints;
 
@@ -83,11 +84,20 @@ public static class UsuarioEndpoints
             usuario.AtivarConta();
             await context.SaveChangesAsync();
 
-            return Results.Ok();
+            return Results.NoContent();
         });
 
-        group.MapPatch("/{id:int}/desativarConta", async (int id, AppDbContext context) =>
+        group.MapPatch("/{id:int}/desativarConta", async (
+            int id,
+            ClaimsPrincipal user,
+            AppDbContext context) =>
         {
+            var idClaim = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (int.TryParse(idClaim, out var usuarioLogadoId) && usuarioLogadoId == id)
+            {
+                return Results.BadRequest(new { mensagem = "Você não pode desativar a própria conta."});
+            }
+
             var usuario = await context.Usuarios.FirstOrDefaultAsync(u => u.Id == id);
 
             if (usuario is null)
@@ -96,7 +106,7 @@ public static class UsuarioEndpoints
             usuario.DesativarConta();
             await context.SaveChangesAsync();
 
-            return Results.Ok();
+            return Results.NoContent();
         });
 
         group.MapPatch("/{id:int}/editarConta", async (int id, AtualizarDadosRequest request, AppDbContext context) =>
@@ -109,7 +119,7 @@ public static class UsuarioEndpoints
             usuario.EditarConta(request.Senha, request.Nome);
             await context.SaveChangesAsync();
 
-            return Results.Ok();
+            return Results.NoContent();
         });
     }
 }

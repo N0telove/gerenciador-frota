@@ -33,16 +33,17 @@
             pnlAviso = new Panel();
             lblAviso = new Label();
             dgvUsuarios = new DataGridView();
-            btnSair = new Button();
-            btnCadastrar = new Button();
-            lblTitle = new Label();
-            lblPerfil = new Label();
-            tmrAviso = new System.Windows.Forms.Timer(components);
             colId = new DataGridViewTextBoxColumn();
             colNome = new DataGridViewTextBoxColumn();
             colStatus = new DataGridViewTextBoxColumn();
             colAcao = new DataGridViewButtonColumn();
             colPerfil = new DataGridViewTextBoxColumn();
+            btnSair = new Button();
+            btnCadastrar = new Button();
+            lblTitle = new Label();
+            lblPerfil = new Label();
+            tmrAviso = new System.Windows.Forms.Timer(components);
+            btnAtualizar = new Button();
             pnlPrincipal.SuspendLayout();
             pnlAviso.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvUsuarios).BeginInit();
@@ -51,6 +52,7 @@
             // pnlPrincipal
             // 
             pnlPrincipal.BackColor = Color.Aquamarine;
+            pnlPrincipal.Controls.Add(btnAtualizar);
             pnlPrincipal.Controls.Add(pnlAviso);
             pnlPrincipal.Controls.Add(dgvUsuarios);
             pnlPrincipal.Controls.Add(btnSair);
@@ -104,6 +106,53 @@
             dgvUsuarios.TabIndex = 6;
             dgvUsuarios.CellContentClick += dgvUsuarios_CellContentClick;
             dgvUsuarios.CellFormatting += dgvUsuarios_CellFormatting;
+            // 
+            // colId
+            // 
+            colId.DataPropertyName = "Id";
+            colId.FillWeight = 20F;
+            colId.HeaderText = "ID";
+            colId.MinimumWidth = 6;
+            colId.Name = "colId";
+            colId.ReadOnly = true;
+            // 
+            // colNome
+            // 
+            colNome.DataPropertyName = "Nome";
+            colNome.FillWeight = 50F;
+            colNome.HeaderText = "Nome";
+            colNome.MinimumWidth = 6;
+            colNome.Name = "colNome";
+            colNome.ReadOnly = true;
+            // 
+            // colStatus
+            // 
+            colStatus.DataPropertyName = "Ativo";
+            colStatus.FillWeight = 35F;
+            colStatus.HeaderText = "Status";
+            colStatus.MinimumWidth = 6;
+            colStatus.Name = "colStatus";
+            colStatus.ReadOnly = true;
+            // 
+            // colAcao
+            // 
+            colAcao.FillWeight = 30F;
+            colAcao.FlatStyle = FlatStyle.Flat;
+            colAcao.HeaderText = "Ação";
+            colAcao.MinimumWidth = 6;
+            colAcao.Name = "colAcao";
+            colAcao.ReadOnly = true;
+            colAcao.Resizable = DataGridViewTriState.True;
+            colAcao.SortMode = DataGridViewColumnSortMode.Automatic;
+            // 
+            // colPerfil
+            // 
+            colPerfil.DataPropertyName = "Perfil";
+            colPerfil.FillWeight = 30F;
+            colPerfil.HeaderText = "Perfil";
+            colPerfil.MinimumWidth = 6;
+            colPerfil.Name = "colPerfil";
+            colPerfil.ReadOnly = true;
             // 
             // btnSair
             // 
@@ -160,52 +209,18 @@
             tmrAviso.Interval = 3000;
             tmrAviso.Tick += tmrAviso_Tick;
             // 
-            // colId
+            // btnAtualizar
             // 
-            colId.DataPropertyName = "Id";
-            colId.FillWeight = 20F;
-            colId.HeaderText = "ID";
-            colId.MinimumWidth = 6;
-            colId.Name = "colId";
-            colId.ReadOnly = true;
-            // 
-            // colNome
-            // 
-            colNome.DataPropertyName = "Nome";
-            colNome.FillWeight = 50F;
-            colNome.HeaderText = "Nome";
-            colNome.MinimumWidth = 6;
-            colNome.Name = "colNome";
-            colNome.ReadOnly = true;
-            // 
-            // colStatus
-            // 
-            colStatus.DataPropertyName = "Ativo";
-            colStatus.FillWeight = 35F;
-            colStatus.HeaderText = "Status";
-            colStatus.MinimumWidth = 6;
-            colStatus.Name = "colStatus";
-            colStatus.ReadOnly = true;
-            // 
-            // colAcao
-            // 
-            colAcao.FillWeight = 30F;
-            colAcao.FlatStyle = FlatStyle.Flat;
-            colAcao.HeaderText = "Ação";
-            colAcao.MinimumWidth = 6;
-            colAcao.Name = "colAcao";
-            colAcao.ReadOnly = true;
-            colAcao.Resizable = DataGridViewTriState.True;
-            colAcao.SortMode = DataGridViewColumnSortMode.Automatic;
-            // 
-            // colPerfil
-            // 
-            colPerfil.DataPropertyName = "Perfil";
-            colPerfil.FillWeight = 30F;
-            colPerfil.HeaderText = "Perfil";
-            colPerfil.MinimumWidth = 6;
-            colPerfil.Name = "colPerfil";
-            colPerfil.ReadOnly = true;
+            btnAtualizar.BackColor = Color.LightSeaGreen;
+            btnAtualizar.Font = new Font("Arial", 10F, FontStyle.Bold);
+            btnAtualizar.ForeColor = Color.Black;
+            btnAtualizar.Location = new Point(563, 78);
+            btnAtualizar.Name = "btnAtualizar";
+            btnAtualizar.Size = new Size(89, 29);
+            btnAtualizar.TabIndex = 8;
+            btnAtualizar.Text = "Atualizar";
+            btnAtualizar.UseVisualStyleBackColor = false;
+            btnAtualizar.Click += BtnAtualizar_Click;
             // 
             // FormPrincipal
             // 
@@ -240,5 +255,6 @@
         private DataGridViewTextBoxColumn colStatus;
         private DataGridViewButtonColumn colAcao;
         private DataGridViewTextBoxColumn colPerfil;
+        private Button btnAtualizar;
     }
 }
